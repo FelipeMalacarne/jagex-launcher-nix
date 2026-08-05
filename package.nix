@@ -27,6 +27,8 @@ appimageTools.wrapType2 {
     zlib
   ];
 
+  extraBwrapArgs = [ "--setenv APPIMAGE_EXTRACT_AND_RUN 1" ];
+
   extraInstallCommands = ''
     install -Dm644 ${appimageContents}/jagex-launcher.desktop \
       $out/share/applications/jagex-launcher.desktop
@@ -34,8 +36,10 @@ appimageTools.wrapType2 {
       --replace-fail 'Exec=AppRun --no-sandbox %U' \
       'Exec=env DESKTOPINTEGRATION=false jagex-launcher --no-sandbox %U'
 
-    install -Dm644 ${appimageContents}/usr/share/icons/hicolor/512x512/apps/jagex-launcher.png \
-      $out/share/icons/hicolor/512x512/apps/jagex-launcher.png
+    # Keep the upstream hicolor layout intact so freedesktop icon lookup can
+    # resolve the desktop entry's `Icon=jagex-launcher` name.
+    mkdir -p $out/share/icons
+    cp -R ${appimageContents}/usr/share/icons/hicolor $out/share/icons/
 
     install -Dm644 ${appimageContents}/LICENSE.electron.txt \
       $out/share/licenses/${pname}/LICENSE.electron.txt
