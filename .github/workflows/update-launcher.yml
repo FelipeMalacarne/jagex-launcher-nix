@@ -1,0 +1,43 @@
+name: Update Jagex Launcher
+
+on:
+  schedule:
+    - cron: '23 11 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: update-jagex-launcher
+
+jobs:
+  update:
+    if: >-
+      github.event_name == 'schedule' ||
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Check the official Linux release feed
+        id: update
+        run: bash scripts/update-launcher.sh
+      - name: Build the updated package
+        if: steps.update.outputs.version != ''
+        run: nix build --no-link .#jagex-launcher
+      - name: Open or update the pull request
+        if: steps.update.outputs.version != ''
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: automation/update-jagex-launcher
+          add-paths: package.nix
+          commit-message: "Update Jagex Launcher to ${{ steps.update.outputs.version }}"
+          title: "Update Jagex Launcher to ${{ steps.update.outputs.version }}"
+          body: |
+            Update the pinned x86_64 Linux AppImage to version ${{ steps.update.outputs.version }} from the official Jagex update feed.
+
+            The workflow verified the upstream SHA-512 checksum and built the updated Nix package.

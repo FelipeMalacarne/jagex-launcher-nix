@@ -8,11 +8,11 @@
 
 let
   pname = "jagex-launcher";
-  version = "0.0.27";
+  version = "0.1.8";
 
   src = fetchurl {
     url = "https://rs-launcher-updates.runescape.com/production/linux/x64/releases/${version}/jagex-launcher-beta-linux-x86_64.AppImage";
-    hash = "sha256-smzTPiMVaBQ3IEzU63lxB920LjZAqFTE/udaJ58C8qk=";
+    hash = "sha512-Ae/w98xt7tHDcANl1k7vqGdt1cVTYhpawN0quydf1WLy6/5JfCCV3zuu58ZT6w7SsqhYfKpKee+a81wZt987AA==";
   };
 
   appimageContents = appimageTools.extractType2 {
@@ -33,8 +33,7 @@ appimageTools.wrapType2 {
     install -Dm644 ${appimageContents}/jagex-launcher.desktop \
       $out/share/applications/jagex-launcher.desktop
     substituteInPlace $out/share/applications/jagex-launcher.desktop \
-      --replace-fail 'Exec=AppRun --no-sandbox %U' \
-      'Exec=env DESKTOPINTEGRATION=false jagex-launcher --no-sandbox %U'
+      --replace-fail 'Exec=AppRun ' 'Exec=env DESKTOPINTEGRATION=false jagex-launcher '
 
     # Keep the upstream hicolor layout intact so freedesktop icon lookup can
     # resolve the desktop entry's `Icon=jagex-launcher` name.

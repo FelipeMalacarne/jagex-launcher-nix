@@ -1,7 +1,8 @@
 # Jagex Launcher for Nix
 
-This flake packages the official, proprietary x86_64 Linux Jagex Launcher
-AppImage (version `0.0.27`) as an unfree binary-native Nix package.
+This flake packages the official, proprietary x86_64 Linux beta of the Jagex
+Launcher as an unfree binary-native Nix package. The version is pinned in
+[`package.nix`](package.nix).
 
 ## Prerequisites
 
@@ -27,16 +28,20 @@ uses the Nix wrapper and disables AppImage desktop integration.
 
 ## Updating
 
-Choose a versioned release URL from Jagex, update `version` and the URL in
-`package.nix`, then obtain the SRI hash with:
+The **Update Jagex Launcher** workflow checks the official Linux release feed
+daily and can also run manually from the Actions tab. When it finds a newer
+release, it verifies the AppImage against the feed's SHA-512 checksum, builds
+the package, and opens or updates a pull request. Enable **Allow GitHub Actions
+to create and approve pull requests** in **Settings → Actions → General** to
+let the workflow open pull requests.
+
+To update locally, run the same script from the repository with Nix, curl, and
+Mike Farah's `yq` v4 available.
 
 ```sh
-nix store prefetch-file --json 'https://.../release.AppImage'
+bash scripts/update-launcher.sh
+nix build .#jagex-launcher
 ```
-
-Replace the package hash with the returned `hash`, run `nix flake lock`, and
-verify with `nix flake check` and `nix build .#jagex-launcher`. Inspect the
-extracted AppImage contents before changing the desktop/icon install paths.
 
 ## Licensing and redistribution
 
